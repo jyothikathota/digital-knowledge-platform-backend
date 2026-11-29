@@ -9,6 +9,7 @@ import com.dkp.auth.exception.UserAlreadyExistsException;
 import com.dkp.auth.repository.UserRepository;
 import com.dkp.auth.security.JwtUtils;
 import com.dkp.auth.service.AuthService;
+import com.dkp.auth.service.JwtTokenValidationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,8 +17,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.PropertiesPropertySource;
+import org.springframework.core.env.PropertySourcesPropertyResolver;
 import java.util.Optional;
+import java.util.Properties;
+import java.io.InputStream;
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -30,10 +36,16 @@ class AuthServiceTests {
     private UserRepository userRepository;
 
     @Mock
+    private com.dkp.auth.repository.PasswordResetTokenRepository resetTokenRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
     private JwtUtils jwtUtils;
+
+    @Mock
+    private JwtTokenValidationService jwtTokenValidationService;
 
     @InjectMocks
     private AuthService authService;
@@ -52,7 +64,7 @@ class AuthServiceTests {
         when(userRepository.existsByEmail("jyothika@example.com")).thenReturn(false);
         when(passwordEncoder.encode("Password@123")).thenReturn("encodedPassword123");
         when(userRepository.save(any(User.class))).thenReturn(sampleUser);
-        when(jwtUtils.generateToken(eq(1L), eq("jyothika@example.com"), eq("Jyothika"), eq("STUDENT")))
+        when(jwtUtils.generateToken(eq(1L), eq("jyothika@example.com"), eq("Jyothika"), eq("STUDENT"), eq(0L)))
                 .thenReturn("mocked-jwt-token");
 
         AuthResponse response = authService.register(request);
@@ -82,7 +94,7 @@ class AuthServiceTests {
 
         when(userRepository.findByEmail("jyothika@example.com")).thenReturn(Optional.of(sampleUser));
         when(passwordEncoder.matches("Password@123", "encodedPassword123")).thenReturn(true);
-        when(jwtUtils.generateToken(eq(1L), eq("jyothika@example.com"), eq("Jyothika"), eq("STUDENT")))
+        when(jwtUtils.generateToken(eq(1L), eq("jyothika@example.com"), eq("Jyothika"), eq("STUDENT"), eq(0L)))
                 .thenReturn("mocked-jwt-token");
 
         AuthResponse response = authService.login(request);
@@ -110,5 +122,26 @@ class AuthServiceTests {
         when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
 
         assertThrows(InvalidCredentialsException.class, () -> authService.login(request));
+    }
+
+    @Test
+    void missingJwtSecretDoesNotUseAProductionFallback() throws IOException {
+        Properties applicationProperties = new Properties();
+        try (InputStream input = getClass().getResourceAsStream("/application.properties")) {
+            assertNotNull(input);
+            applicationProperties.load(input);
+        }
+
+        assertEquals("${JWT_SECRET}", applicationProperties.getProperty("jwt.secret"));
+
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+        environment.getPropertySources().addFirst(
+                new PropertiesPropertySource("authApplication", applicationProperties));
+
+        PropertySourcesPropertyResolver resolver =
+                new PropertySourcesPropertyResolver(environment.getPropertySources());
+        assertThrows(IllegalArgumentException.class, () -> resolver.getProperty("jwt.secret"));
     }
 }

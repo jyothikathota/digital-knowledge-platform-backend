@@ -33,7 +33,19 @@ build/
 .vscode/
 
 hs_err_pid*.log
+replay_pid*.log
 
 node_modules/
 frontend/dist/
 frontend/.env
+.env
+.env.*
+!.env.example
+
+logs/
+.platform-pids.json
+
+*.db
+*.sqlite
+*.sqlite3
+*.mv.db

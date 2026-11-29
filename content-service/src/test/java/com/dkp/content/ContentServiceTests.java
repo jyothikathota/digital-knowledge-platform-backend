@@ -6,10 +6,13 @@ import com.dkp.content.entity.Content;
 import com.dkp.content.exception.ContentNotFoundException;
 import com.dkp.content.repository.ContentRepository;
 import com.dkp.content.service.ContentService;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -19,6 +22,9 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @ExtendWith(MockitoExtension.class)
 class ContentServiceTests {
@@ -26,13 +32,17 @@ class ContentServiceTests {
     @Mock
     private ContentRepository contentRepository;
 
-    @InjectMocks
     private ContentService contentService;
 
+    private MockRestServiceServer accessServer;
     private Content sampleContent;
 
     @BeforeEach
     void setUp() {
+        RestClient.Builder restClientBuilder = RestClient.builder();
+        accessServer = MockRestServiceServer.bindTo(restClientBuilder).build();
+        contentService = new ContentService(contentRepository, restClientBuilder.build());
+        ReflectionTestUtils.setField(contentService, "accessServiceUrl", "http://access.test");
         sampleContent = new Content(
                 1L,
                 "Java Programming",
@@ -68,19 +78,24 @@ class ContentServiceTests {
     @Test
     void testGetContentById_Found() {
         when(contentRepository.findById(1L)).thenReturn(Optional.of(sampleContent));
+        accessServer.expect(requestTo("http://access.test/api/access/permission-check/1"))
+                .andExpect(header("Authorization", "Bearer test-token"))
+                .andRespond(withSuccess("{\"allowed\":true}", MediaType.APPLICATION_JSON));
 
-        ContentResponse response = contentService.getContentById(1L);
+        ContentResponse response = contentService.getContentById(1L, "test-token");
 
         assertNotNull(response);
         assertEquals(1L, response.getId());
         assertEquals("Java Programming", response.getTitle());
+        assertEquals("https://example.com/java", response.getResourceUrl());
+        accessServer.verify();
     }
 
     @Test
     void testGetContentById_NotFound() {
         when(contentRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(ContentNotFoundException.class, () -> contentService.getContentById(99L));
+        assertThrows(ContentNotFoundException.class, () -> contentService.getContentById(99L, "test-token"));
     }
 
     @Test

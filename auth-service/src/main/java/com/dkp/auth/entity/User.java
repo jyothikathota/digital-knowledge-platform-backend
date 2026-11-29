@@ -25,6 +25,9 @@ public class User {
     @Column(nullable = false, length = 50)
     private String role;
 
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long tokenVersion = 0L;
+
     public User() {
     }
 
@@ -74,5 +77,13 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(long tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

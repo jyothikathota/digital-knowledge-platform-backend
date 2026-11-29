@@ -25,39 +25,39 @@ public class ContentDataInitializer implements CommandLineRunner {
         contentRepository.saveAll(List.of(
                 new Content(
                         null,
-                        "Service-Oriented Architecture",
-                        "Thomas Erl",
+                        "Service-Oriented Architecture & Microservices Engineering",
+                        "Dr. K. L. Rao",
                         "BOOK",
-                        "SOA",
-                        "An introduction to service-oriented architecture principles and design patterns.",
-                        "https://example.com/resources/soa"
+                        "Computer Science",
+                        "A comprehensive guide to building resilient, loosely-coupled distributed systems using microservices and enterprise service architecture.",
+                        "https://example.com/resources/soa-microservices"
                 ),
                 new Content(
                         null,
-                        "Distributed Consensus in Practice",
-                        "Leslie Lamport",
+                        "Distributed Consensus & Fault Tolerance in Cloud Networks",
+                        "Divishka Bypilla & Team",
                         "ARTICLE",
-                        "DISTRIBUTED SYSTEMS",
-                        "A paper exploring consensus, agreement, and fault tolerance in distributed systems.",
+                        "Cloud Computing",
+                        "An in-depth research publication analyzing Byzantine fault tolerance, Paxos, Raft, and distributed consensus mechanisms across cloud clusters.",
                         "https://example.com/resources/distributed-consensus"
                 ),
                 new Content(
                         null,
-                        "JWT and OAuth 2.0 for Secure APIs",
-                        "Vladimir Dzhuvinov",
+                        "Modern Cryptographic Protocols: JWT, OAuth2, and Zero-Trust",
+                        "IEEE Transactions on Software Security",
                         "JOURNAL",
-                        "SECURITY",
-                        "A journal resource covering token-based authentication and authorization for modern APIs.",
-                        "https://example.com/resources/jwt-oauth"
+                        "Security",
+                        "Technical specifications and security analysis of modern identity, token-based authorization with JWT, OAuth 2.0 flows, and zero-trust network architectures.",
+                        "https://example.com/resources/cryptographic-protocols"
                 ),
                 new Content(
                         null,
-                        "Building AI Agents",
-                        "Harrison Chase",
+                        "Artificial Intelligence Systems & LLM Agent Orchestration",
+                        "Kilari Hemalatha",
                         "BOOK",
-                        "ARTIFICIAL INTELLIGENCE",
-                        "A practical introduction to designing and orchestrating intelligent AI agent systems.",
-                        "https://example.com/resources/ai-agents"
+                        "Artificial Intelligence",
+                        "Practical frameworks for designing autonomous AI agents, multi-agent coordination, and large language model orchestration in enterprise workflows.",
+                        "https://example.com/resources/ai-agent-systems"
                 )
         ));
     }

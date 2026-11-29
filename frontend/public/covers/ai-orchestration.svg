@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850">
+  <defs>
+    <linearGradient id="bgGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#180B2B" />
+      <stop offset="50%" stop-color="#28114B" />
+      <stop offset="100%" stop-color="#0E051C" />
+    </linearGradient>
+    <linearGradient id="accentGrad4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="850" fill="url(#bgGrad4)" />
+
+  <!-- Neural Mesh Background Pattern -->
+  <g opacity="0.3">
+    <circle cx="300" cy="340" r="140" fill="none" stroke="#8B5CF6" stroke-width="1" stroke-dasharray="4,4" />
+    <circle cx="300" cy="340" r="100" fill="none" stroke="#EC4899" stroke-width="1.5" stroke-dasharray="6,6" />
+  </g>
+
+  <!-- Central Agent Brain & Orchestration Core -->
+  <g transform="translate(300, 340)">
+    <!-- Neural Network Synapses -->
+    <line x1="-80" y1="-70" x2="0" y2="0" stroke="#8B5CF6" stroke-width="2" />
+    <line x1="80" y1="-70" x2="0" y2="0" stroke="#8B5CF6" stroke-width="2" />
+    <line x1="-90" y1="40" x2="0" y2="0" stroke="#EC4899" stroke-width="2" />
+    <line x1="90" y1="40" x2="0" y2="0" stroke="#EC4899" stroke-width="2" />
+    <line x1="0" y1="90" x2="0" y2="0" stroke="#8B5CF6" stroke-width="2" />
+
+    <!-- Outer Nodes -->
+    <circle cx="-80" cy="-70" r="16" fill="#180B2B" stroke="#8B5CF6" stroke-width="2" />
+    <text x="-80" y="-65" font-family="'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="bold" fill="#C4B5FD" text-anchor="middle">LLM</text>
+
+    <circle cx="80" cy="-70" r="16" fill="#180B2B" stroke="#8B5CF6" stroke-width="2" />
+    <text x="80" y="-65" font-family="'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="bold" fill="#C4B5FD" text-anchor="middle">RAG</text>
+
+    <circle cx="-90" cy="40" r="16" fill="#180B2B" stroke="#EC4899" stroke-width="2" />
+    <text x="-90" y="45" font-family="'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="bold" fill="#F472B6" text-anchor="middle">TOOL</text>
+
+    <circle cx="90" cy="40" r="16" fill="#180B2B" stroke="#EC4899" stroke-width="2" />
+    <text x="90" y="45" font-family="'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="bold" fill="#F472B6" text-anchor="middle">PLAN</text>
+
+    <circle cx="0" cy="90" r="16" fill="#180B2B" stroke="#8B5CF6" stroke-width="2" />
+    <text x="0" y="95" font-family="'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="bold" fill="#C4B5FD" text-anchor="middle">EVAL</text>
+
+    <!-- Core Orchestrator Hub -->
+    <circle cx="0" cy="0" r="34" fill="url(#accentGrad4)" />
+    <text x="0" y="5" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">AGENT</text>
+  </g>
+
+  <!-- Top Category Badge -->
+  <rect x="60" y="60" width="185" height="28" rx="6" fill="#8B5CF6" fill-opacity="0.2" stroke="#8B5CF6" stroke-width="1" />
+  <text x="152" y="79" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="bold" fill="#C4B5FD" text-anchor="middle" letter-spacing="1.5">ARTIFICIAL INTELLIGENCE</text>
+
+  <text x="540" y="79" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#94A3B8" text-anchor="end" letter-spacing="1">ACADEMIC PRESS</text>
+
+  <!-- Main Titles -->
+  <text x="60" y="550" font-family="'Georgia', serif" font-size="33" font-weight="bold" fill="#FFFFFF">
+    <tspan x="60" dy="0">Artificial Intelligence</tspan>
+    <tspan x="60" dy="44">Systems &amp; LLM Agent</tspan>
+    <tspan x="60" dy="44" fill="url(#accentGrad4)">Orchestration</tspan>
+  </text>
+
+  <line x1="60" y1="675" x2="540" y2="675" stroke="#8B5CF6" stroke-width="2" />
+
+  <!-- Author and Metadata -->
+  <text x="60" y="715" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="600" fill="#E2E8F0">Kilari Hemalatha</text>
+  <text x="60" y="740" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#94A3B8">Autonomous Agent Architectures, Prompt Chains &amp; Multi-Agent Systems</text>
+
+  <!-- Bottom Accent Bar -->
+  <rect x="0" y="835" width="600" height="15" fill="url(#accentGrad4)" />
+</svg>

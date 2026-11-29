@@ -1,5 +1,7 @@
 package com.dkp.auth.security;
 
+import com.dkp.auth.entity.User;
+import com.dkp.auth.service.JwtTokenValidationService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,16 +15,16 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtUtils jwtUtils;
+    private final JwtTokenValidationService jwtTokenValidationService;
 
-    public JwtAuthenticationFilter(JwtUtils jwtUtils) {
-        this.jwtUtils = jwtUtils;
+    public JwtAuthenticationFilter(JwtTokenValidationService jwtTokenValidationService) {
+        this.jwtTokenValidationService = jwtTokenValidationService;
     }
 
     @Override
@@ -30,20 +32,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String token = extractJwtFromRequest(request);
-
-        if (StringUtils.hasText(token) && jwtUtils.validateToken(token)) {
-            String email = jwtUtils.getEmailFromToken(token);
-            String role = jwtUtils.getRoleFromToken(token);
-
-            List<SimpleGrantedAuthority> authorities = (role != null)
-                    ? List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                    : Collections.emptyList();
-
+        Optional<User> authenticatedUser = StringUtils.hasText(token)
+                ? jwtTokenValidationService.findUserForValidToken(token)
+                : Optional.empty();
+        if (authenticatedUser.isPresent()) {
+            User user = authenticatedUser.get();
+            List<SimpleGrantedAuthority> authorities =
+                    List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().toUpperCase()));
             UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(email, null, authorities);
+                    new UsernamePasswordAuthenticationToken(user.getEmail(), null, authorities);
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
+        } else if (StringUtils.hasText(token)) {
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);

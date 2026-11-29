@@ -2,10 +2,16 @@ package com.dkp.content.service;
 
 import com.dkp.content.dto.ContentRequest;
 import com.dkp.content.dto.ContentResponse;
+import com.dkp.content.dto.PermissionCheckResponse;
 import com.dkp.content.entity.Content;
+import com.dkp.content.exception.AccessServiceUnavailableException;
 import com.dkp.content.exception.ContentNotFoundException;
 import com.dkp.content.repository.ContentRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,9 +20,14 @@ import java.util.stream.Collectors;
 public class ContentService {
 
     private final ContentRepository contentRepository;
+    private final RestClient restClient;
 
-    public ContentService(ContentRepository contentRepository) {
+    @Value("${access-service.url:http://localhost:8083}")
+    private String accessServiceUrl;
+
+    public ContentService(ContentRepository contentRepository, RestClient restClient) {
         this.contentRepository = contentRepository;
+        this.restClient = restClient;
     }
 
     /**
@@ -32,7 +43,7 @@ public class ContentService {
         content.setResourceUrl(request.getResourceUrl().trim());
 
         Content saved = contentRepository.save(content);
-        return mapToResponse(saved);
+        return mapToResponse(saved, true);
     }
 
     /**
@@ -40,17 +51,17 @@ public class ContentService {
      */
     public List<ContentResponse> getAllContents() {
         return contentRepository.findAll().stream()
-                .map(this::mapToResponse)
+                .map(content -> mapToResponse(content, false))
                 .collect(Collectors.toList());
     }
 
     /**
      * Retrieve a specific resource by ID.
      */
-    public ContentResponse getContentById(Long id) {
+    public ContentResponse getContentById(Long id, String jwt) {
         Content content = contentRepository.findById(id)
                 .orElseThrow(() -> new ContentNotFoundException("Content not found with id: " + id));
-        return mapToResponse(content);
+        return mapToResponse(content, hasActivePermission(id, jwt));
     }
 
     /**
@@ -68,7 +79,7 @@ public class ContentService {
         content.setResourceUrl(request.getResourceUrl().trim());
 
         Content updated = contentRepository.save(content);
-        return mapToResponse(updated);
+        return mapToResponse(updated, true);
     }
 
     /**
@@ -88,11 +99,27 @@ public class ContentService {
             return getAllContents();
         }
         return contentRepository.searchByKeyword(keyword.trim()).stream()
-                .map(this::mapToResponse)
+                .map(content -> mapToResponse(content, false))
                 .collect(Collectors.toList());
     }
 
-    private ContentResponse mapToResponse(Content content) {
+    private boolean hasActivePermission(Long contentId, String jwt) {
+        try {
+            PermissionCheckResponse response = restClient.get()
+                    .uri(accessServiceUrl + "/api/access/permission-check/{contentId}", contentId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
+                    .retrieve()
+                    .body(PermissionCheckResponse.class);
+            if (response == null || response.allowed() == null) {
+                throw new AccessServiceUnavailableException();
+            }
+            return response.allowed();
+        } catch (RestClientException exception) {
+            throw new AccessServiceUnavailableException();
+        }
+    }
+
+    private ContentResponse mapToResponse(Content content, boolean includeResourceUrl) {
         return new ContentResponse(
                 content.getId(),
                 content.getTitle(),
@@ -100,7 +127,7 @@ public class ContentService {
                 content.getContentType(),
                 content.getCategory(),
                 content.getDescription(),
-                content.getResourceUrl()
+                includeResourceUrl ? content.getResourceUrl() : null
         );
     }
 }

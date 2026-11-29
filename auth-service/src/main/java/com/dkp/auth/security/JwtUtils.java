@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Date;
 
 @Component
@@ -25,9 +27,9 @@ public class JwtUtils {
     }
 
     /**
-     * Generate JWT token containing email as subject, and role, userId, name as claims.
+     * Generate JWT token containing email as subject, and role, userId, name, and token version as claims.
      */
-    public String generateToken(Long userId, String email, String name, String role) {
+    public String generateToken(Long userId, String email, String name, String role, long tokenVersion) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 
@@ -36,6 +38,7 @@ public class JwtUtils {
                 .claim("userId", userId)
                 .claim("name", name)
                 .claim("role", role)
+                .claim("tokenVersion", tokenVersion)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key)
@@ -60,23 +63,37 @@ public class JwtUtils {
      * Extract userId from JWT.
      */
     public Long getUserIdFromToken(String token) {
-        Object userId = getClaims(token).get("userId");
-        if (userId instanceof Number number) {
-            return number.longValue();
-        }
-        return null;
+        return getLongClaim(getClaims(token), "userId");
     }
 
     /**
-     * Validate JWT signature and expiration.
+     * Extract token version from JWT.
      */
+    public Long getTokenVersionFromToken(String token) {
+        return getLongClaim(getClaims(token), "tokenVersion");
+    }
+
+    /** Validate the signature, expiry, and required authentication claims. */
     public boolean validateToken(String token) {
         try {
-            Jwts.parser()
+            Claims claims = Jwts.parser()
                     .verifyWith(key)
                     .build()
-                    .parseSignedClaims(token);
-            return true;
+                    .parseSignedClaims(token)
+                    .getPayload();
+            Long userId = getLongClaim(claims, "userId");
+            Long tokenVersion = getLongClaim(claims, "tokenVersion");
+            Object role = claims.get("role");
+            return claims.getSubject() != null
+                    && !claims.getSubject().isBlank()
+                    && userId != null
+                    && userId > 0
+                    && tokenVersion != null
+                    && tokenVersion >= 0
+                    && role instanceof String roleValue
+                    && !roleValue.isBlank()
+                    && claims.getIssuedAt() != null
+                    && claims.getExpiration() != null;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
@@ -88,5 +105,24 @@ public class JwtUtils {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    private Long getLongClaim(Claims claims, String claimName) {
+        Object value = claims.get(claimName);
+        if (value instanceof Byte || value instanceof Short
+                || value instanceof Integer || value instanceof Long) {
+            return ((Number) value).longValue();
+        }
+        try {
+            if (value instanceof BigInteger bigInteger) {
+                return bigInteger.longValueExact();
+            }
+            if (value instanceof BigDecimal bigDecimal) {
+                return bigDecimal.longValueExact();
+            }
+        } catch (ArithmeticException ignored) {
+            return null;
+        }
+        return null;
     }
 }
